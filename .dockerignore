@@ -1,0 +1,10 @@
+.git
+.idea
+*.iml
+
+/target
+/tokens
+
+/src/main/resources/calendar-service-account.json
+/src/main/resources/credentials-oauth.json
+
