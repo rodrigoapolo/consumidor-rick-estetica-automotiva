@@ -74,10 +74,22 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and push
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: Dockerfile
-          push: true
-          tags: rodrigoapolo/consumidor-rick:tagname
+      - name: Build e Push - Dev
+        if: github.event.pull_request.base.ref == 'dev'
+        run: |
+          docker build \
+            -t rodrigoapolo/consumidor-rick:dev-latest \
+            -t rodrigoapolo/consumidor-rick:dev-${{ github.sha }} \
+            .
+          docker push rodrigoapolo/consumidor-rick:dev-latest
+          docker push rodrigoapolo/consumidor-rick:dev-${{ github.sha }}
+
+      - name: Build e Push - Main
+        if: github.event.pull_request.base.ref == 'main'
+        run: |
+          docker build \
+            -t rodrigoapolo/consumidor-rick:main-latest \
+            -t rodrigoapolo/consumidor-rick:main-${{ github.sha }} \
+            .
+          docker push rodrigoapolo/consumidor-rick:main-latest
+          docker push rodrigoapolo/consumidor-rick:main-${{ github.sha }}
