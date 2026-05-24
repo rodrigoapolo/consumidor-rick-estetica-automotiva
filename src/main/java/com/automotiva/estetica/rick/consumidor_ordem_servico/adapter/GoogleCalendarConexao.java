@@ -10,6 +10,7 @@ import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
@@ -45,9 +46,7 @@ public class GoogleCalendarConexao {
 
     private Calendar criarServicoCalendario() throws Exception {
 
-        InputStream in = new ClassPathResource(
-                arquivoCredenciais.replace("classpath:", "")
-        ).getInputStream();
+        InputStream in = abrirCredenciais();
 
         GoogleCredentials credentials = GoogleCredentials
                 .fromStream(in)
@@ -63,5 +62,21 @@ public class GoogleCalendarConexao {
         )
                 .setApplicationName(nomeAplicacao)
                 .build();
+    }
+
+    private InputStream abrirCredenciais() throws Exception {
+        String credPath = arquivoCredenciais == null ? "" : arquivoCredenciais.trim();
+        if (credPath.isEmpty()) {
+            throw new IllegalStateException("Caminho de credenciais do Google Calendar nao informado");
+        }
+
+        // Suporta classpath: e caminho de arquivo para secrets montados em container
+        if (credPath.startsWith("classpath:")) {
+            return new ClassPathResource(credPath.replace("classpath:", "")).getInputStream();
+        }
+        if (credPath.startsWith("file:")) {
+            return new FileSystemResource(credPath.replace("file:", "")).getInputStream();
+        }
+        return new FileSystemResource(credPath).getInputStream();
     }
 }
